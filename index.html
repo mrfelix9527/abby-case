@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>逆轉調查 · 加多利山疑案</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .app { max-width: 960px; margin: 0 auto; padding: 16px; }
+  .header { text-align: center; padding: 16px 0; }
+  .header h1 { font-size: 1.5em; color: #e94560; letter-spacing: 2px; }
+  .header .sub { color: #888; font-size: 0.8em; }
+
+  .scene {
+    position: relative; background: #0f0f1f;
+    border: 2px solid #0f3460; border-radius: 14px;
+    min-height: 400px; padding: 16px; margin: 12px 0; overflow: hidden;
+  }
+  .scene-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center; opacity: 0.2;
+  }
+  .scene-content { position: relative; z-index: 1; }
+
+  .clickable {
+    position: absolute;
+    border: 2px dashed rgba(233,69,96,0.5);
+    border-radius: 8px; cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9em; z-index: 2; padding: 4px;
+  }
+  .clickable:hover { border-color: #e94560; background: rgba(233,69,96,0.12); }
+  .clickable.found { border-color: #4ecca3; background: rgba(78,204,163,0.08); }
+
+  .card { background: #16213e; border: 1px solid #0f3460; border-radius: 14px; padding: 18px; margin: 12px 0; }
+  .card h2 { color: #e94560; margin-bottom: 8px; font-size: 1.1em; }
+  .btn {
+    background: #e94560; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 22px; font-size: 0.95em; cursor: pointer; font-weight: 600;
+    transition: transform 0.15s;
+  }
+  .btn:hover { transform: scale(1.03); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { background: #0f3460; }
+  .btn-green { background: #2d6a4f; }
+  .btn-small { padding: 6px 14px; font-size: 0.85em; }
+
+  .dialog { background: #0a0a18; border-left: 4px solid #e94560; padding: 14px; border-radius: 8px; margin: 10px 0; }
+  .dialog .speaker { color: #e94560; font-weight: 700; margin-bottom: 4px; font-size: 0.9em; }
+  .dialog .say { color: #ddd; font-size: 0.92em; }
+  .dialog.witness { border-left-color: #f39c12; }
+  .dialog.witness .speaker { color: #f39c12; }
+
+  .evidence-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .evidence-tag { background: #0f3460; color: #4ecca3; border: 1px solid #4ecca3; border-radius: 6px; padding: 3px 8px; font-size: 0.78em; }
+
+  .divider { border: none; border-top: 1px solid #0f3460; margin: 14px 0; }
+
+  .testimony-line {
+    padding: 12px; border: 1px solid #0f3460; border-radius: 8px; margin: 8px 0;
+    background: #0f0f1f;
+  }
+  .testimony-line .line-text { color: #ddd; font-size: 0.95em; line-height: 1.5; }
+  .testimony-line .line-meta { color: #555; font-size: 0.75em; margin-top: 4px; }
+  .testimony-line.active { border-color: #e94560; }
+  .testimony-line.done { opacity: 0.5; }
+  .testimony-line.hidden { display: none; }
+
+  .objection-banner {
+    background: #e94560; color: #fff; text-align: center;
+    padding: 20px; font-size: 2em; font-weight: 900; letter-spacing: 4px;
+    border-radius: 12px; margin: 14px 0;
+    animation: flash 0.4s;
+  }
+  @keyframes flash { 0%{opacity:0} 100%{opacity:1} }
+
+  .evidence-select { display: grid; gap: 8px; margin: 10px 0; }
+  .evidence-select .ev-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; background: #16213e; border: 1px solid #0f3460;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+  }
+  .evidence-select .ev-opt:hover { border-color: #e94560; }
+
+  .cred-bar { display: flex; align-items: center; gap: 6px; margin: 10px 0; }
+  .cred-bar .hearts { font-size: 1.2em; letter-spacing: 2px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+  }
+  .modal-box {
+    background: #16213e; border: 2px solid #4ecca3;
+    border-radius: 14px; padding: 24px; max-width: 500px; width: 90%;
+  }
+  .modal-box .title { font-size: 1.3em; margin-bottom: 10px; }
+  .modal-box .body { color: #ccc; font-size: 0.92em; line-height: 1.6; white-space: pre-wrap; }
+
+  .hidden { display: none !important; }
+  .badge { display:inline-block; background:#e94560; color:#fff; padding:2px 8px; border-radius:5px; font-size:0.8em; }
+  .badge.green { background:#2d6a4f; }
+  .result { text-align:center; padding:30px 0; }
+  .result .big-icon { font-size:3em; margin-bottom:10px; }
+  .nav { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+
+  @media(max-width:640px) {
+    .app { padding: 8px; }
+    .scene { min-height: 320px; padding: 10px; }
+    .clickable { font-size: 0.8em; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>⚖️ 逆轉調查</h1>
+    <div class="sub">加多利山疑案 · 第一章：龍尾村</div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const SCENE_OBJECTS = [
+  { id:'receipt', label:'🧾 購物單', x:5, y:8, w:120, h:65,
+    desc:'一張2月8日嘅購物單據，寫住：\n絞肉機 $899\n電鋸 $1,200\n鐵鎚 $150\n砧板 $89\n索帶 $35\n\n另一頁有手寫字：「邊度有碎骨機賣？」',
+    found:false },
+  { id:'cauldron', label:'🍲 大湯煲', x:50, y:28, w:130, h:75,
+    desc:'一個超大不鏽鋼湯煲，入面有殘留湯汁。\n湯汁呈深色，有明顯嘅中藥材味道。\n煲嘅容量約 50L，遠超一般家庭使用。',
+    found:false },
+  { id:'saw', label:'⚡ 電鋸', x:28, y:52, w:110, h:60,
+    desc:'一把插電式電鋸，型號為 BOSCH GST-150。\n鋸齒上沾有疑似乾涸血跡。\n電源線有被粗暴拉扯嘅痕跡。',
+    found:false },
+  { id:'cctv', label:'📹 CCTV截圖', x:65, y:60, w:140, h:60,
+    desc:'閉路電視截圖，時間 stamp：2023/02/21 15:03\n地點：大尾篤停車場\n畫面見到三個男人搬運一個大型白色膠箱。\n其中一人正喺附近吸煙。',
+    found:false },
+  { id:'gloves', label:'🧤 手套', x:10, y:72, w:100, h:50,
+    desc:'一對白色勞工手套，棄置喺後門垃圾桶。\n手套表面有深色污漬，手指位置有磨損。',
+    found:false }
+];
+
+const TRIAL = {
+  witness: '鄺球（前家翁）',
+  lines: [
+    { id:0, text:'「我完全唔知Abby會出事。佢係我新抱，雖然離咗婚，但我哋關係一直好好。」',
+      isContradiction: false },
+    { id:1, text:'「個煲我係買嚟想做花盆嘅。我鍾意種花，你哋唔信可以去睇我個花園。」',
+      isContradiction: true, evidence:'receipt',
+      rebuttal:'購物單上嘅係絞肉機、電鋸、碎骨機——邊個會用呢啲嚟種花？' },
+    { id:2, text:'「把鐵鎚我係買嚟整圍欄嘅。屋企有工程要搞。」',
+      isContradiction: true, evidence:'saw',
+      rebuttal:'你買嘅唔止鐵鎚，仲有電鋸同絞肉機。整圍欄需要呢啲？' },
+    { id:3, text:'「案發當日我冇去過龍尾村，我一直喺屋企。」',
+      isContradiction: true, evidence:'cctv',
+      rebuttal:'CCTV 清楚拍到你先喺大尾篤出現，然後同兩個仔一齊搬運膠箱入龍尾村。你點解釋？' },
+    { id:4, text:'「我……我冇殺人。」',
+      isContradiction: false }
+  ]
+};
+
+// ==================== STATE ====================
+let state = {
+  phase: 'intro',
+  objects: JSON.parse(JSON.stringify(SCENE_OBJECTS)),
+  evidenceFound: [],
+  currentLine: 0,
+  trialAction: 'idle', // idle | objecting | resolved
+  credibility: 5,
+  totalCorrect: 0,
+  totalWrong: 0,
+  totalPassed: 0,
+  investigationScore: 0
+};
+
+// ==================== RENDER ====================
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  switch(state.phase) {
+    case 'intro': html = renderIntro(); break;
+    case 'explore': html = renderExplore(); break;
+    case 'trial': html = renderTrial(); break;
+    case 'result': html = renderResult(); break;
+  }
+  app.innerHTML = html;
+}
+
+// ==================== INTRO ====================
+function renderIntro() {
+  return `
+  <div class="card">
+    <h2>📋 案件速覽</h2>
+    <p style="font-size:0.92em;line-height:1.7">
+      2023年2月，28歲名媛 <b>蔡天鳳</b> 離奇失蹤。佢係譚仔太子爺未婚妻，育有4名子女，
+      早年與 <b>鄺港智</b> 結婚，離婚後仍經濟援助前夫一家。
+      因為要出售登記喺前家翁 <b>鄺球</b> 名下嘅何文田加多利山豪宅（價值$6,000萬），
+      觸發金錢糾紛，之後人間蒸發。
+    </p>
+    <p style="font-size:0.92em;margin-top:10px">
+      警方三日後喺大埔龍尾村一間村屋發現可疑物品……
+    </p>
+    <hr class="divider">
+    <p><span class="badge">🎮 你係調查員 陳維正</span></p>
+    <p style="color:#888;font-size:0.85em">
+      🔍 探索龍尾村現場，搵出關鍵證據<br>
+      ⚖️ 然後上庭聽取前家翁嘅證供，喺適當時機舉證反駁
+    </p>
+    <button class="btn" onclick="startExplore()">🔍 去現場調查</button>
+  </div>`;
+}
+
+// ==================== EXPLORE ====================
+function renderExplore() {
+  const foundCount = state.objects.filter(o => o.found).length;
+  const allFound = foundCount >= 3;
+
+  let objectsHTML = '';
+  state.objects.forEach(o => {
+    const cls = o.found ? 'clickable found' : 'clickable';
+    objectsHTML += `<div class="${cls}" style="left:${o.x}%;top:${o.y}%;width:${o.w}px;height:${o.h}px"
+      onclick="examineObject('${o.id}')">${o.found ? '✅ ' : ''}${o.label}</div>`;
+  });
+
+  return `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🔍 龍尾村現場</h2>
+      <span style="color:#4ecca3">${foundCount} / 5 件證據</span>
+    </div>
+    <p style="color:#f39c12;font-size:0.85em">👆 點擊畫面中可疑嘅物品調查</p>
+  </div>
+  <div class="scene">
+    <div class="scene-bg" style="background-image:url('data:image/svg+xml,...')"></div>
+    <div class="scene-content">
+      ${objectsHTML}
+      <div style="margin-top:200px">
+        <div class="evidence-bar">
+          ${state.objects.filter(o=>o.found).map(o => `<span class="evidence-tag">✅ ${o.label}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="nav">
+      <button class="btn ${allFound?'btn-green':''}" ${allFound?'':'disabled'} onclick="startTrial()">⚖️ 帶證據上庭</button>
+      <button class="btn btn-secondary" onclick="resetExplore()">🔄 重置</button>
+    </div>
+  </div>`;
+}
+
+function examineObject(id) {
+  const obj = state.objects.find(o => o.id === id);
+  if (!obj) return;
+  obj.found = true;
+  if (!state.evidenceFound.includes(id)) state.evidenceFound.push(id);
+
+  const modal = document.createElement('div');
+  modal.id = 'evidence-modal';
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="title">${obj.label}</div>
+      <div class="body">${obj.desc}</div>
+      <button class="btn" style="margin-top:14px" onclick="closeModal()">確認</button>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function closeModal() {
+  const m = document.getElementById('evidence-modal');
+  if (m) m.remove();
+  render();
+}
+
+function resetExplore() {
+  state.objects = JSON.parse(JSON.stringify(SCENE_OBJECTS));
+  state.evidenceFound = [];
+  render();
+}
+
+function startExplore() { state.phase = 'explore'; render(); }
+
+// ==================== TRIAL ====================
+function renderTrial() {
+  if (state.currentLine >= TRIAL.lines.length) {
+    state.phase = 'result';
+    setTimeout(() => render(), 100);
+    return '';
+  }
+
+  const line = TRIAL.lines[state.currentLine];
+
+  let testimonyHTML = TRIAL.lines.map((l, i) => {
+    let cls = 'testimony-line';
+    if (i < state.currentLine) cls += ' done';
+    else if (i === state.currentLine) cls += ' active';
+    else cls += ' hidden';
+    return `<div class="${cls}"><div class="line-text">${l.text}</div></div>`;
+  }).join('');
+
+  let actionArea = '';
+  if (state.trialAction === 'idle') {
+    actionArea = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+        <button class="btn btn-small" onclick="actionAsk()">❓ 追問</button>
+        ${line.isContradiction ? `<button class="btn btn-small" onclick="actionObject()">✋ 舉證</button>` : ''}
+        <button class="btn btn-small btn-secondary" onclick="actionNext()">➡ 下一句</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <span class="cred-bar"><span class="hearts" id="heartsDisplay"></span></span>
+        <span style="color:#888;font-size:0.8em">法庭信任度</span>
+      </div>`;
+    // set hearts after render
+    setTimeout(updateHearts, 50);
+  } else if (state.trialAction === 'objecting') {
+    actionArea = `
+      <div class="objection-banner">✋ OBJECTION！</div>
+      <p style="color:#f39c12;font-weight:700;margin-bottom:8px">揀選證物反駁呢句證供：</p>
+      <div class="evidence-select">
+        ${state.evidenceFound.map(eid => {
+          const obj = SCENE_OBJECTS.find(o => o.id === eid);
+          return `<div class="ev-opt" onclick="selectEvidence('${eid}')">🔍 ${obj.label}</div>`;
+        }).join('')}
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-secondary btn-small" onclick="cancelObject()">取消</button></div>`;
+  } else if (state.trialAction === 'resolved') {
+    actionArea = `
+      <div style="background:#0f0f1f;border:1px solid #4ecca3;border-radius:8px;padding:14px;margin:10px 0">
+        <div style="color:#4ecca3;font-weight:700">✅ 反駁成功！</div>
+        <div style="color:#ccc;margin-top:6px">${line.rebuttal}</div>
+      </div>
+      <button class="btn" onclick="nextLine()">➡ 繼續</button>`;
+  } else if (state.trialAction === 'failed') {
+    actionArea = `
+      <div style="background:#0f0f1f;border:1px solid #e94560;border-radius:8px;padding:14px;margin:10px 0">
+        <div style="color:#e94560;font-weight:700">❌ 舉證失敗</div>
+        <div style="color:#ccc;margin-top:6px">你揀嘅證物唔足以反駁呢句證供。法庭信任度下降。</div>
+      </div>
+      <button class="btn" onclick="afterFail()">➡ 繼續</button>`;
+  }
+
+  return `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>⚖️ 庭審 · ${TRIAL.witness}</h2>
+      <span class="badge">${state.currentLine+1}/${TRIAL.lines.length}</span>
+    </div>
+    <hr class="divider">
+    <div class="dialog witness">
+      <div class="speaker">證人：${TRIAL.witness}</div>
+    </div>
+    ${testimonyHTML}
+    ${actionArea}
+  </div>`;
+}
+
+function updateHearts() {
+  const el = document.getElementById('heartsDisplay');
+  if (!el) return;
+  const full = '❤️'.repeat(Math.max(0, state.credibility));
+  const empty = '🖤'.repeat(Math.max(0, 5 - state.credibility));
+  el.textContent = full + empty;
+}
+
+function actionAsk() {
+  // Just a flavor action — shows a thinking prompt
+  const line = TRIAL.lines[state.currentLine];
+  if (line.isContradiction) {
+    showMessage('💭 你覺得呢句證供有可疑。佢講嘅嘢同現場證據有矛盾……', '#f39c12');
+  } else {
+    showMessage('💭 呢句暫時聽落合理，未有明顯矛盾。', '#888');
+  }
+}
+
+function actionObject() {
+  state.trialAction = 'objecting';
+  render();
+}
+
+function actionNext() {
+  const line = TRIAL.lines[state.currentLine];
+  if (line.isContradiction) {
+    // Missed a contradiction
+    state.totalPassed++;
+    state.credibility = Math.max(0, state.credibility - 1);
+    if (state.credibility <= 0) {
+      trialFail();
+      return;
+    }
+  }
+  state.currentLine++;
+  state.trialAction = 'idle';
+  render();
+}
+
+function selectEvidence(eid) {
+  const line = TRIAL.lines[state.currentLine];
+  if (eid === line.evidence) {
+    state.totalCorrect++;
+    state.trialAction = 'resolved';
+    render();
+  } else {
+    state.totalWrong++;
+    state.credibility = Math.max(0, state.credibility - 1);
+    if (state.credibility <= 0) {
+      trialFail();
+    } else {
+      state.trialAction = 'failed';
+      render();
+    }
+  }
+}
+
+function cancelObject() {
+  state.trialAction = 'idle';
+  render();
+}
+
+function afterFail() {
+  // Allow retry
+  state.trialAction = 'idle';
+  render();
+}
+
+function nextLine() {
+  state.currentLine++;
+  state.trialAction = 'idle';
+  render();
+}
+
+function trialFail() {
+  showMessage('⚖️ 法官：你提出太多無根據指控。本庭拒絕繼續接受你嘅推論。審訊終止。', '#e94560');
+  setTimeout(() => {
+    state.phase = 'result';
+    render();
+  }, 2500);
+}
+
+function showMessage(text, color) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#16213e;border:1px solid ${color};border-radius:10px;padding:12px 20px;max-width:500px;width:90%;z-index:200;color:#ddd;font-size:0.9em;text-align:center`;
+  el.innerHTML = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// ==================== RESULT ====================
+function renderResult() {
+  const totalBreakpoints = TRIAL.lines.filter(l => l.isContradiction).length;
+  const foundCount = state.evidenceFound.length;
+  const foundPct = Math.round(foundCount / 5 * 100);
+
+  let rank, rankColor;
+  if (state.credibility > 0 && state.totalCorrect >= totalBreakpoints && foundCount >= 4) {
+    rank = '🏆 S級 — 卓越調查員'; rankColor = '#ffd700';
+  } else if (state.credibility > 0 && state.totalCorrect >= 2) {
+    rank = '🥈 A級 — 優秀'; rankColor = '#c0c0c0';
+  } else if (state.credibility > 0) {
+    rank = '🥉 B級 — 合格'; rankColor = '#cd7f32';
+  } else {
+    rank = '❌ 審訊失敗 — 調查資格有待提升'; rankColor = '#e94560';
+  }
+
+  return `
+  <div class="result card">
+    <div class="big-icon">⚖️</div>
+    <h2>第一章 · 龍尾村之謎 — 完</h2>
+    <p style="margin-top:10px;font-size:1.1em;color:${rankColor};font-weight:700">${rank}</p>
+    <hr class="divider">
+    <div style="text-align:left;max-width:400px;margin:0 auto;font-size:0.9em">
+      <p>🔍 調查：${foundCount}/5（${foundPct}%）</p>
+      <p>⚖️ 反駁成功：${state.totalCorrect}/${totalBreakpoints}</p>
+      <p>❌ 舉證錯誤：${state.totalWrong}</p>
+      <p>⏭️ 錯失反駁：${state.totalPassed}</p>
+      <p>❤️ 法庭信任度：${'❤️'.repeat(Math.max(0,state.credibility))}${'🖤'.repeat(Math.max(0,5-state.credibility))}</p>
+    </div>
+    <hr class="divider">
+    <div style="text-align:left;font-size:0.85em;color:#888;line-height:1.7">
+      <p><b>🎯 你而家了解到：</b></p>
+      <p>• 蔡天鳳因加多利山豪宅業權與前夫一家有金錢糾紛</p>
+      <p>• 案發前鄺球同鄺港傑購買碎屍工具（單據為證）</p>
+      <p>• CCTV拍到三人合力搬運膠箱到龍尾村</p>
+      <p>• 鄺球企圖用「花盆」「圍欄」等藉口開脫</p>
+      <p>• 三父子庭上互相卸責，但控方證據鏈逐步成形</p>
+    </div>
+    <div class="nav" style="justify-content:center;margin-top:20px">
+      <button class="btn btn-secondary" onclick="location.reload()">🔄 重新玩</button>
+    </div>
+  </div>`;
+}
+
+// ==================== START ====================
+function startTrial() {
+  state.phase = 'trial';
+  state.currentLine = 0;
+  state.trialAction = 'idle';
+  state.credibility = 5;
+  state.totalCorrect = 0;
+  state.totalWrong = 0;
+  state.totalPassed = 0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
