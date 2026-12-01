@@ -4,392 +4,187 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>逆轉調查 · 加多利山疑案</title>
 <style>
-:root{--ink:#eef2ff;--muted:#a9b0c7;--navy:#070b18;--panel:#10182c;--line:#29406d;--red:#ef3f62;--mint:#51e0b0;--amber:#ffc857}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#19284b 0,#070b18 40%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;min-height:100vh;-webkit-user-select:none;user-select:none}.app{max-width:1080px;margin:auto;padding:10px}
-.nav-top{display:flex;justify-content:space-between;align-items:center;padding:8px;flex-wrap:wrap;gap:6px}
-.nav-top .title{font-weight:900;font-size:1.1rem;letter-spacing:1px;color:#fff}.nav-top .title b{color:var(--red)}
-.nav-top .sub{font-size:.78rem;color:var(--muted)}
-.btn-group{display:flex;gap:6px;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;padding:9px 15px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;transition:.18s;white-space:nowrap}
-.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.4;cursor:default}
-.btn.sec{background:#263b68;box-shadow:none}
-.btn.good{background:#197a60}.btn.sm{padding:5px 10px;font-size:.78rem}
+:root{--ink:#eef2ff;--muted:#a9b0c7;--panel:#10182c;--line:#29406d;--red:#ef3f62;--mint:#51e0b0;--amber:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#19284b 0,#070b18 40%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;min-height:100vh}
+.app{max-width:1080px;margin:auto;padding:10px}
 .card{background:#10182ee8;border:1px solid var(--line);border-radius:14px;padding:16px;margin:8px 0}
 .card h2{color:var(--red);font-size:1.05rem;margin-bottom:6px}
+.btn{border:0;border-radius:10px;padding:9px 15px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;display:inline-block;margin:3px}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:#263b68}
+.btn.good{background:#197a60}
 .map{position:relative;min-height:430px;border-radius:16px;overflow:hidden;border:1px solid #3b5b93;background-size:cover;background-position:center;margin:8px 0}
-.map .m-overlay{position:absolute;inset:0;background:#060b15b8;z-index:1}
+.map .ov{position:absolute;inset:0;background:#060b15b8;z-index:1}
 .map>*{position:relative;z-index:2}
-.map-loc{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.2s;width:80px}
-.map-loc:hover{filter:brightness(1.2)}.map-loc .icon{font-size:1.6rem;margin-bottom:2px}.map-loc .label{font-size:.72rem;text-align:center;text-shadow:0 2px 6px #000;font-weight:700;background:#070b18aa;padding:2px 6px;border-radius:6px;backdrop-filter:blur(3px)}
-.map-loc.locked{filter:grayscale(.7);opacity:.4;cursor:default}
-.map-loc.locked .icon{filter:grayscale(1)}.map-loc.locked .label{background:#222;color:#666}
-.map-loc.done .icon{color:var(--mint)}.map-loc.done .label{color:var(--mint)}
-.scene{position:relative;min-height:400px;border-radius:16px;overflow:hidden;border:1px solid #3b5b93;background-size:cover;background-position:center;margin:8px 0}
-.scene .s-overlay{position:absolute;inset:0;background:#060b15b8;z-index:1}
+.mloc{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;width:80px}
+.mloc:hover{filter:brightness(1.2)}
+.mloc .ic{font-size:1.6rem}
+.mloc .lb{font-size:.72rem;text-align:center;text-shadow:0 2px 6px #000;font-weight:700;background:#070b18aa;padding:2px 6px;border-radius:6px}
+.mloc.lk{filter:grayscale(.7);opacity:.4;cursor:default}
+.mloc.dn .ic{color:var(--mint)}
+.scene{position:relative;min-height:380px;border-radius:16px;overflow:hidden;border:1px solid #3b5b93;background-size:cover;background-position:center;margin:8px 0}
+.scene .ov{position:absolute;inset:0;background:#060b15b8;z-index:1}
 .scene>*{position:relative;z-index:2}
-.scene .s-obj{position:absolute;border:2px dashed rgba(239,63,98,.7);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.22s;font-size:.8rem;font-weight:700;text-shadow:0 2px 6px #000;backdrop-filter:blur(2px);background:rgba(7,11,24,.5);color:#fff;padding:4px}
-.scene .s-obj:hover{border-color:#fff;background:rgba(239,63,98,.22);transform:scale(1.03)}
-.scene .s-obj.done{border-color:var(--mint);background:rgba(81,224,176,.10)}.scene .s-obj.done .icon{color:var(--mint)}
-.dialog-box{background:#0b1121;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;max-height:320 px;overflow-y:auto}
-.dialog-box .spk{color:var(--amber);font-weight:800;font-size:.85rem;margin-bottom:3px}
-.dialog-box .txt{color:var(--ink);font-size:.9rem;line-height:1.5}
-.opt{width:100%;text-align:left;padding:10px 12px;background:#0b1121;border:2px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;transition:.15s;font-size:.85rem;margin:5px 0}
-.opt:hover{border-color:var(--red)}.opt.highlight{border-color:var(--mint);background:#0d281e55}
-.evidence-strip{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-.evidence-tag{background:#263b68;border:1px solid var(--mint);border-radius:30px;padding:2px 8px;font-size:.72rem;color:var(--mint)}
+.sobj{position:absolute;border:2px dashed rgba(239,63,98,.7);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:4px 8px;font-size:.8rem;font-weight:700;text-shadow:0 2px 6px #000;backdrop-filter:blur(2px);background:rgba(7,11,24,.5);color:#fff}
+.sobj:hover{border-color:#fff;background:rgba(239,63,98,.22)}
+.sobj.dn{border-color:var(--mint);background:rgba(81,224,176,.10)}
+.opt{width:100%;text-align:left;padding:10px 12px;background:#0b1121;border:2px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;font-size:.85rem;margin:5px 0}
+.opt:hover{border-color:var(--red)}
+.ev-tag{background:#263b68;border:1px solid var(--mint);border-radius:30px;padding:2px 8px;font-size:.72rem;color:var(--mint);display:inline-block;margin:2px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;padding:15px}
-.modal-inner{background:#10182e;border:2px solid var(--mint);border-radius:16px;padding:24px;max-width:550px;width:100%;max-height:85vh;overflow-y:auto}
-.modal-inner h3{margin:0 0 10px;color:#fff}
-.modal-inner .body{color:#e8edff;line-height:1.6;font-size:.9rem;white-space:pre-wrap}
-.tally{display:flex;gap:2px;font-size:1.1rem}
-.testimony{border-left:4px solid var(--amber);padding:10px 12px;background:#0b1121;border-radius:6px 10px 10px 6px;margin:8px 0}
-.testimony .spk{color:var(--amber);font-weight:800;font-size:.85rem}.testimony .txt{color:var(--ink);margin-top:3px;line-height:1.5}
-.pill{background:#0b1224d9;border:1px solid #40598c;border-radius:999px;padding:4px 9px;font-size:.72rem;color:var(--muted)}
+.minner{background:#10182e;border:2px solid var(--mint);border-radius:16px;padding:24px;max-width:550px;width:100%;max-height:85vh;overflow-y:auto}
+.minner h3{margin:0 0 10px;color:#fff}
+.minner .bd{color:#e8edff;line-height:1.6;font-size:.9rem;white-space:pre-wrap}
+.dlg{background:#0b1121;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;max-height:320px;overflow-y:auto}
+.dlg .spk{color:var(--amber);font-weight:800;font-size:.85rem}
+.dlg .txt{color:var(--ink);font-size:.9rem;line-height:1.5}
+.tes{border-left:4px solid var(--amber);padding:10px 12px;background:#0b1121;border-radius:6px;margin:8px 0}
+.tes .spk{color:var(--amber);font-weight:800;font-size:.85rem}
+.tes .txt{color:var(--ink);margin-top:3px;line-height:1.5}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-.hidden{display:none!important}
+.grp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 </style>
-<body><div class=app id=root></div>
+</head>
+<body>
+<div id="app" class="app"></div>
 <script>
-// ========== GAME DATA ==========
-const LOCATIONS = [
-  {id:'village_ext', label:'龍尾村（外）', icon:'🏘️', x:8, y:22, unlock:'always', bg:'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800', hint:'觀察村屋外圍，問街坊'},
-  {id:'village_int', label:'龍尾村（內）', icon:'🏚️', x:55, y:10, unlock:'always', bg:'https://images.unsplash.com/photo-1580584127374-58e5d1fbd7f8?w=800', hint:'搜查村屋內部'},
-  {id:'hardware', label:'五金店', icon:'🛠️', x:82, y:38, unlock:'item:receipt', bg:'https://images.unsplash.com/photo-1605648916319-23e3c5c6c3a9?w=800', hint:'需要購物單'},
-  {id:'mansion', label:'加多利山', icon:'🏘️', x:18, y:55, unlock:'trial:0', bg:'https://images.unsplash.com/photo-1600607687644-c7171b4240f5?w=800', hint:'完成初審後解鎖'},
-  {id:'forensic', label:'法證部', icon:'🔬', x:55, y:70, unlock:'trial:0', bg:'https://images.unsplash.com/photo-1579154204601-01588f7b2a5b?w=800', hint:'完成初審後解鎖'},
-  {id:'courthouse', label:'法庭', icon:'⚖️', x:78, y:80, unlock:'trial_count:0', bg:'https://images.unsplash.com/photo-1531746790095-e5cb1576cabf?w=800', hint:''},
+// ---------- DATA ----------
+var RED="#ef3f62", AMBER="#ffc857", MUTED="#a9b0c7", MINT="#51e0b0";
+var LOCS=[
+ {id:"ve",lb:"\u{1F3D8} \u9F8D\u5C3E\u6751\uFF08\u5916\uFF09",x:8,y:22,unlock:"a",bg:"https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800"},
+ {id:"vi",lb:"\u{1F3DA} \u9F8D\u5C3E\u6751\uFF08\u5167\uFF09",x:55,y:10,unlock:"a",bg:"https://images.unsplash.com/photo-1580584127374-58e5d1fbd7f8?w=800"},
+ {id:"hw",lb:"\u{1F6E0} \u4E94\u91D1\u5E97",x:82,y:38,unlock:"i:receipt",bg:"https://images.unsplash.com/photo-1605648916319-23e3c5c6c3a9?w=800"},
+ {id:"ms",lb:"\u{1F3D8} \u52A0\u591A\u5229\u5C71",x:18,y:55,unlock:"t:0",bg:"https://images.unsplash.com/photo-1600607687644-c7171b4240f5?w=800"},
+ {id:"fe",lb:"\u{1F52C} \u6CD5\u8B49\u90E8",x:55,y:70,unlock:"t:0",bg:"https://images.unsplash.com/photo-1579154204601-01588f7b2a5b?w=800"},
+ {id:"co",lb:"\u2696\uFE0F \u6CD5\u5EAD",x:78,y:80,unlock:"tc:0",bg:"https://images.unsplash.com/photo-1531746790095-e5cb1576cabf?w=800"}
 ];
-
-const EVIDENCE = {
-  receipt:{name:'🧾 購物單據',loc:'village_int',pages:['一張2月8日嘅購物單：','絞肉機$899 · 電鋸$1,200 · 鐵鎚$150 · 砧板$89 · 索帶$35','手寫：「邊度有碎骨機賣？」']},
-  saw:{name:'⚡ 電鋸',loc:'village_int',pages:['BOSCH GST-150 電鋸，插電式。','鋸齒上有乾涸嘅深色污漬。']},
-  gloves:{name:'🧤 血手套',loc:'village_ext',pages:['一對白色勞工手套，棄於後門垃圾桶。','表面有深色污漬，手指位磨損。']},
-  cctv:{name:'📹 CCTV',loc:'village_ext',pages:['閉路電視截圖，2023/02/21 15:03', '大尾篤停車場。三個男人搬運大型白色膠箱。','其中一人在旁邊吸煙。']},
-  cauldron:{name:'🥘 大湯煲',loc:'village_int',pages:['超大不鏽鋼湯煲，約50L，遠超家用。','內有深色湯汁殘留，帶中藥材氣味。']},
-  cutting_board:{name:'🔪 砧板',loc:'village_int',pages:['廚房枱面一塊厚砧板。','表面有明顯斬剁痕跡，邊緣有深色漬。']},
-  receipt_confirm:{name:'🧾 購單確認',loc:'hardware',pages:['五金店老闆認出鄺國威。','佢買咗鐵鎚同索帶，仲問「有冇碎骨機賣」。']},
-  deed:{name:'📄 業權文件',loc:'mansion',pages:['加多利山物業登記於鄺國威名下。','實際由蔡穎嵐出資$6,000萬購入。']},
-  whatsapp:{name:'📱 WhatsApp記錄',loc:'mansion',pages:['蔡穎嵐：「阿哥，個單位你哋幾時搬？」','鄺志豪：「等多陣。」（最後對話）']},
-  dna:{name:'🔬 DNA報告',loc:'forensic',pages:['大湯煲DNA確認屬於蔡穎嵐。','電鋸血跡亦吻合。']},
-  autopsy:{name:'🔬 法醫報告',loc:'forensic',pages:['死因：頭部受重複撞擊。','致命傷由鐵鎚造成。']},
-  bloody_clothes:{name:'🩸 可疑衣物',loc:'mansion',pages:['鄺志豪衣櫃底搵到嘅衫。','有疑似血迹，DNA化驗中。']},
+var EV={
+ receipt:{n:"\uD83D\uDEDE \u8CFC\u7269\u55AE\u64DA",l:"vi",p:["\u4E00\u5F352\u67088\u65E5\u8CFC\u7269\u55AE\u3002","\u7D61\u8089\u6A5F$899 \u00B7 \u96FB\u92EB$1,200 \u00B7 \u9435\u943A$150 \u00B7 \u7841\u677F$89 \u00B7 \u7D22\u5E36$35","\u624B\u5BEB\uFF1A\u300C\u908A\u5EA6\u6709\u788E\u9AA8\u6A5F\u8CE3\uFF1F\u300D"]},
+ saw:{n:"\u26A1 \u96FB\u92EB",l:"vi",p:["BOSCH GST-150 \u96FB\u92EB\u3002","\u92EB\u9F52\u4E0A\u6709\u4E7E\u6DB4\u6C61\u6E0D\u3002"]},
+ gloves:{n:"\uD83E\uDDE5 \u8840\u624B\u5957",l:"ve",p:["\u767D\u8272\u52DE\u5DE5\u624B\u5957\uFF0C\u68C4\u65BC\u5783\u573E\u6876\u3002","\u8868\u9762\u6709\u6DF1\u8272\u6C61\u6E0D\u3002"]},
+ cctv:{n:"\uD83D\uDCF9 CCTV",l:"ve",p:["2023/02/21 15:03 \u5927\u5C3E\u7C23\u3002","\u4E09\u500B\u7537\u4EBA\u642C\u904B\u767D\u8272\u80F6\u7BB1\u3002","\u5176\u4E2D\u4E00\u4EBA\u5728\u5438\u7159\u3002"]},
+ cauldron:{n:"\uD83E\uDD58 \u5927\u6E6F\u7172",l:"vi",p:["50L\u4E0D\u92FC\u92B3\u7172\uFF0C\u9060\u8D85\u5BB6\u7528\u3002","\u6E6F\u6C41\u6B98\u7559\uFF0C\u5E36\u4E2D\u85E5\u6750\u6C23\u5473\u3002"]},
+ board:{n:"\uD83D\uDD2A \u7841\u677F",l:"vi",p:["\u5EDA\u623F\u539A\u7841\u677F\u3002","\u8868\u9762\u6709\u65AC\u786C\u75D5\u8DE1\u3002"]},
+ rcp:{n:"\uD83D\uDEDE \u8CFC\u55AE\u78BA\u8A8D",l:"hw",p:["\u4E94\u91D1\u5E97\u8001\u677F\u8A8D\u51FA\u913A\u570B\u5A01\u3002","\u8CB7\u9435\u943A\u7D22\u5E36\uFF0C\u554F\u788E\u9AA8\u6A5F\u3002"]},
+ deed:{n:"\uD83D\uDCC4 \u696D\u6B0A\u6587\u4EF6",l:"ms",p:["\u7269\u696D\u767B\u8A18\u65BC\u913A\u570B\u5A01\u540D\u4E0B\u3002","\u8521\u7A4E\u5D50\u51FA\u8CC7$6,000\u842C\u8CFC\u5165\u3002"]},
+ wp:{n:"\uD83D\uDCF1 WhatsApp",l:"ms",p:["\u8521\u7A4E\u5D50\uFF1A\u300C\u963F\u54E5\uFF0C\u5E7E\u6642\u642C\uFF1F\u300D","\u913A\u5FD7\u8C6A\uFF1A\u300C\u7B49\u591A\u9663\u3002\u300D"]},
+ dna:{n:"\uD83D\uDD2C DNA\u5831\u544A",l:"fe",p:["\u5927\u6E6F\u7172DNA\u78BA\u8A8D\u5C6C\u65BC\u8521\u7A4E\u5D50\u3002","\u96FB\u92EB\u8840\u8DE1\u4EA6\u5439\u5408\u3002"]},
+ aut:{n:"\uD83D\uDD2C \u6CD5\u91AB\u5831\u544A",l:"fe",p:["\u6B7B\u56E0\uFF1A\u982D\u90E8\u53D7\u91CD\u8907\u649E\u64CA\u3002","\u81F4\u547D\u50B7\u7531\u9435\u943A\u9020\u6210\u3002"]},
+ bld:{n:"\uD83E\uDDE5 \u53EF\u7591\u8863\u7269",l:"ms",p:["\u913A\u5FD7\u8C6A\u8863\u6A71\u641C\u51FA\u7684\u8863\u3002","\u6709\u7591\u4F3C\u8840\u8DE1\u3002"]}
 };
-const EVIDENCE_KEYS = Object.keys(EVIDENCE);
-const ITEMS_BY_LOC = {};
-for(const e of EVIDENCE_KEYS){const loc=EVIDENCE[e].loc;if(!ITEMS_BY_LOC[loc])ITEMS_BY_LOC[loc]=[];ITEMS_BY_LOC[loc].push(e)}
-
-const NPC_DIALOGUE = {
-  village_ext:[
-    {speaker:'街坊張伯',lines:['（望住村屋）「呢排好多差人喺度……」','（主角出示證件）「哦，你係查案嘅。」'],
-     opts:[{text:'問下佢2月21日見到咩',response:'「我記得下晝大約3點，見到一架私家車停咗喺度。」',effect:'advance'},
-           {text:'佢見到幾多人？',response:'「三個男人搬咗個大白箱入去。有個人冇搬，喺旁邊食煙。」',unlock:'cctv',effect:'advance'},
-           {text:'唔問住',response:'「好啦，有咩再搵我。」'}]}
-  ],
-  hardware:[
-    {speaker:'五金店老闆',lines:['（睇購物單）「呢張單我開嘅。」'],
-     opts:[{text:'認唔認得買嘢嘅人？',response:'「認得，一個阿伯嚟過兩次。第一次買鐵鎚索帶，隔幾日返嚟問『有冇碎骨機賣』。」',unlock:'receipt_confirm',effect:'advance'},
-           {text:'佢個樣係點？',response:'「成日著風褸，講嘢帶鄉音。印象好深。」'},
-           {text:'唔問住',response:'「好。」'}]}
-  ],
-  mansion:[
-    {speaker:'地產經紀',lines:['（睇身份）「蔡小姐個單位之前係我經手嘅。」'],
-     opts:[{text:'業權問題',response:'「個單位登記喺鄺生名下，但錢係蔡小姐俾嘅。佢想賣，鄺生一直拖。」',unlock:'deed',effect:'advance'},
-           {text:'最後聯絡幾時？',response:'「大概2月中。我打俾鄺生，佢話『唔好再打嚟』，之後就冇接電話。」'},
-           {text:'唔問住',response:'「隨時搵我。」'}]}
-  ],
-  forensic:[
-    {speaker:'法醫陳博士',lines:['（打開報告）「化驗結果出咗。你要有心理準備。」'],
-     opts:[{text:'大湯煲入面',response:'「DNA確認屬於蔡穎嵐。佢哋用青紅蘿蔔湯嚟掩蓋氣味。」',unlock:'dna',effect:'advance'},
-           {text:'死因係咩？',response:'「頭部受到重複撞擊。電鋸上面嘅血跡亦吻合受害者DNA。」',unlock:'autopsy',effect:'advance'},
-           {text:'唔問住',response:'「隨時可以睇報告。」'}]}
-  ]
+var EKS=Object.keys(EV);
+var NPC={
+ ve:[{sp:"\u8857\u574A\u5F35\u4F2F",ls:["\u671B\u4F4F\u6751\u5C4B\uFF09\u9019\u6392\u597D\u591A\u5DEE\u4EBA\u3002","\u4F60\u4FC2\u67E5\u6848\u7684\u3002"],
+     os:[{t:"2\u670821\u65E5\u898B\u5230\u751A\u9EBB\uFF1F",r:"\u4E0B\u6652\u7D043\u9EDE\uFF0C\u67B6\u79C1\u5BB6\u8ECA\u505C\u5728\u9019\u5152\u3002",u:null},
+         {t:"\u898B\u5230\u5E7E\u591A\u4EBA\uFF1F",r:"\u4E09\u500B\u7537\u4EBA\u642C\u4E86\u500B\u5927\u767D\u7BB1\u3002\u6709\u500B\u4EBA\u5728\u65C1\u908A\u98DF\u7159\u3002",u:"cctv"},
+         {t:"\u5617\u554F\u4F4F",r:"\u597D\u5566\u3002",u:null}]}],
+ hw:[{sp:"\u4E94\u91D1\u5E97\u8001\u677F",ls:["\u770B\u55AE\uFF09\u9019\u5F35\u55AE\u6211\u958B\u7684\u3002"],
+     os:[{t:"\u8A8D\u5F97\u8CB7\u5617\u7684\u4EBA\uFF1F",r:"\u4E00\u500B\u963F\u4F2F\u8CF4\u904E\u5169\u6B21\u3002\u8CB7\u9435\u943A\u7D22\u5E36\uFF0C\u554F\u788E\u9AA8\u6A5F\u3002",u:"rcp"},
+         {t:"\u500B\u6A23\u662F\u9EDE\uFF1F",r:"\u6210\u65E5\u8457\u98A8\u8897\uFF0C\u8B1B\u8A71\u5E36\u9109\u97F3\u3002",u:null},
+         {t:"\u5617\u554F\u4F4F",r:"\u597D\u3002",u:null}]}],
+ ms:[{sp:"\u5730\u7522\u7D93\u7D00",ls:["\u8521\u5C0F\u59D0\u55AE\u4F4D\u4E4B\u524D\u7D93\u624B\u3002"],
+     os:[{t:"\u696D\u6B0A\u554F\u984C",r:"\u767B\u8A18\u65BC\u913A\u751F\u540D\u4E0B\uFF0C\u9322\u662F\u8521\u5C0F\u59D0\u4F60\u3002\u4ED6\u60F3\u8CE3\uFF0C\u913A\u751F\u4E00\u76F4\u62D6\u3002",u:"deed"},
+         {t:"\u6700\u5F8C\u806F\u7D61\u5E7E\u6642\uFF1F",r:"2\u6708\u4E2D\uFF0C\u913A\u751F\u8A71\u5617\u597D\u518D\u6253\u4F86\u3002",u:null},
+         {t:"\u5617\u554F\u4F4F",r:"\u96A8\u6642\u6435\u6211\u3002",u:null}]}],
+ fe:[{sp:"\u6CD5\u91AB\u9673\u535A\u58EB",ls:["\u6253\u958B\u5831\u544A\uFF09\u5316\u9A57\u7D50\u679C\u51FA\u4E86\u3002"],
+     os:[{t:"\u5927\u6E6F\u7172\u5165\u9762\uFF1F",r:"DNA\u78BA\u8A8D\u5C6C\u65BC\u8521\u7A4E\u5D50\u3002",u:"dna"},
+         {t:"\u6B7B\u56E0\u662F\u751A\u9EBB\uFF1F",r:"\u982D\u90E8\u91CD\u8907\u649E\u64CA\u3002\u96FB\u92EB\u8840\u8DE1\u5403\u5408\u3002",u:"aut"},
+         {t:"\u5617\u554F\u4F4F",r:"\u96A8\u6642\u770B\u5831\u544A\u3002",u:null}]}]
 };
-
-const TRIALS = [
-  {label:'初審 · 鄺國威',witness:'鄺國威（前家翁）',minEvidence:3,
-   lines:[
-     {text:'「我完全唔知穎嵐會出事。佢係我新抱，關係一直好好。」',contradiction:false},
-     {text:'「個煲我係買嚟想做花盆嘅。我鍾意種花。」',contradiction:true,evidence:'receipt',
-      rebuttal:'購物單上嘅係絞肉機、電鋸、碎骨機。邊個會用呢啲嚟種花？'},
-     {text:'「把鐵鎚我係買嚟整圍欄嘅。」',contradiction:true,evidence:'receipt_confirm',
-      rebuttal:'五金店老闆認出你。你買嘅唔止鐵鎚，你仲問人邊度有碎骨機賣。整圍欄需要碎骨機？'},
-     {text:'「我……我只係幫個仔買嘅。我唔知佢哋用嚟做咩。」',contradiction:false}
-   ]},
-  {label:'中審 · 鄺志傑',witness:'鄺志傑（前大伯）',minEvidence:5,
-   lines:[
-     {text:'「我負責揸車接送Abby去學校。其他嘢我唔知。」',contradiction:false},
-     {text:'「案發當日我淨係揸車，之後就返咗屋企。」',contradiction:true,evidence:'cctv',
-      rebuttal:'CCTV清楚見到你喺大尾篤停車場，同你老豆細佬一齊搬運膠箱入龍尾村。你「返咗屋企」？'},
-     {text:'「我幫手搬箱之嘛——我唔知個箱入面有咩。」',contradiction:true,evidence:'dna',
-      rebuttal:'你唔知？法醫報告確認箱內物品嘅DNA屬於蔡穎嵐。你搬嘅係屍體。'},
-     {text:'「……」',contradiction:false}
-   ]},
-  {label:'終審 · 鄺志豪',witness:'鄺志豪（前夫）',minEvidence:7,
-   lines:[
-     {text:'「我冇殺人。案發嗰日我人喺大陸。」',contradiction:false},
-     {text:'「我唔知點解有件血衫喺我衣櫃。可能係人哋放落嚟。」',contradiction:true,evidence:'bloody_clothes',
-      rebuttal:'警方喺你衣櫃底搜出嘅衫，上面有蔡穎嵐嘅血。你話有人放落嚟？你屋企有幾多人入過去？'},
-     {text:'（沉默）「……我淨係想走。」',contradiction:true,evidence:'cctv',
-      rebuttal:'你想走？2月25日警方喺東發展碼頭拘捕你，當時你準備搭大飛偷渡出境。如果你冇做過，你走嚟做咩？'},
-     {text:'（低頭）「……」',contradiction:false}
-   ]}
+var TRS=[
+ {lb:"\u521D\u5BE9 \u00B7 \u913A\u570B\u5A01",wn:"\u913A\u570B\u5A01\uFF08\u524D\u5BB6\u7F81\uFF09",me:3,
+  ls:[{t:"\u6211\u5B8C\u5168\u4E0D\u77E5\u60C5\u3002",c:0},
+      {t:"\u500B\u7172\u662F\u8CB7\u4F86\u505A\u82B1\u76C6\u7684\u3002",c:1,e:"receipt",re:"\u8CFC\u7269\u55AE\u4E0A\u662F\u7D61\u8089\u6A5F\u3001\u96FB\u92EB\u3001\u788E\u9AA8\u6A5F\u3002\u7528\u4F86\u7A2E\u82B1\uFF1F"},
+      {t:"\u9435\u943A\u662F\u8CB7\u4F86\u6574\u570D\u6B04\u7684\u3002",c:1,e:"rcp",re:"\u4E94\u91D1\u5E97\u8001\u677F\u8A8D\u51FA\u4F60\u3002\u4F60\u554F\u788E\u9AA8\u6A5F\u3002\u6574\u570D\u6B04\uFF1F"},
+      {t:"\u53EA\u662F\u5E6B\u500B\u4ED4\u8CB7\u7684\u3002",c:0}]},
+ {lb:"\u4E2D\u5BE9 \u00B7 \u913A\u5FD7\u5091",wn:"\u913A\u5FD7\u5091\uFF08\u524D\u5927\u4F2F\uFF09",me:5,
+  ls:[{t:"\u6211\u8CA0\u8CAC\u63DA\u8ECA\u63A5\u9001\u3002",c:0},
+      {t:"\u6CD5\u7576\u65E5\u6D44\u4FC2\u63DA\u8ECA\u3002",c:1,e:"cctv",re:"CCTV\u898B\u4F60\u54C1\u5927\u5C3E\u7C23\u540C\u8001\u8C46\u7D30\u4F6C\u642C\u81A0\u7BB1\u3002"},
+      {t:"\u5E6B\u624B\u642C\u7BB1\u4E4B\u55CE\u3002",c:1,e:"dna",re:"DNA\u5C6C\u65BC\u8521\u7A4E\u5D50\u3002\u4F60\u642C\u7684\u4FC2\u5C4D\u9AD4\u3002"},
+      {t:"\u2026\u2026",c:0}]},
+ {lb:"\u7D42\u5BE9 \u00B7 \u913A\u5FD7\u8C6A",wn:"\u913A\u5FD7\u8C6A\uFF08\u524D\u592B\uFF09",me:7,
+  ls:[{t:"\u6211\u6C92\u6BBA\u4EBA\u3002",c:0},
+      {t:"\u4E0D\u77E5\u9EDE\u89E3\u6709\u8840\u8863\u3002",c:1,e:"bld",re:"\u8863\u6A71\u5E95\u7684\u8863\u6709\u8840\u3002\u8AB0\u653E\u5165\u4F86\uFF1F"},
+      {t:"\u6211\u7B97\u4FC2\u60F3\u8D70\u3002",c:1,e:"cctv",re:"\u6771\u767C\u5C55\u78BC\u982D\u62C9\u4F60\uFF0C\u6E96\u5099\u642D\u5927\u98DB\u5077\u6E21\u3002\u6C92\u505A\u904E\uFF0C\u8D70\u73CD\u9EBB\u66AE\uFF1F"},
+      {t:"\u4F4E\u982D\u3002\u2026\u2026",c:0}]}
 ];
-
-// ========== STATE ==========
-function freshState(){
-  return {
-    phase:'title',loc:null,evidence:[],found:{},trialDone:[],trialCount:0,
-    cred:5,correctAnswers:0,wrongAnswers:0,passedAnswers:0,trialIdx:null,
-    lineIdx:0,trialAction:'idle',npcIdx:0,dialogueDone:{},storyFlags:{},
-    visited:{}
-  };
+// ---------- STATE ----------
+var S={p:"title",l:null,ev:[],fd:{},td:[],tc:0,cr:5,ca:0,wa:0,pa:0,ti:null,li:0,ta:"idle",ni:0,dd:{},v:{}};
+function sv(){try{localStorage.setItem("abby_save",JSON.stringify(S))}catch(e){}}
+function ld(){try{var d=localStorage.getItem("abby_save");if(d){S=JSON.parse(d);return true}}catch(e){}return false}
+// ---------- RENDER ----------
+function rd(){var rt=document.getElementById("app");if(!rt)return;var h="";
+ switch(S.p){
+  case"title":h=rtitle();break;
+  case"map":h=rmap();break;
+  case"scene":h=rscene();break;
+  case"dlg":h=rdlg();break;
+  case"trial":h=rtrial();break;
+  case"result":h=rresult();break;
+ }rt.innerHTML=h;
 }
-let S = freshState();
-
-function save(){try{localStorage.setItem('abby_save',JSON.stringify(S))}catch(e){}}
-function load(){
-  try{
-    const d=localStorage.getItem('abby_save');
-    if(d){S=JSON.parse(d);return true}
-  }catch(e){}
-  return false;
+function rtitle(){return'<div class=card style="text-align:center;padding:40px 20px"><div style="font-size:4rem">\\u2696\\uFE0F</div><h1 style="color:'+RED+'">\\u9006\\u8F49\\u8ABF\\u67E5</h1><p style="color:'+AMBER+';font-size:1.2rem">\\u52A0\\u591A\\u5229\\u5C71\\u7591\\u6848</p><hr><p>2023\\u5E74\\u3001\\u540D\\u5AE2\\u8521\\u7A4E\\u5D50\\u96E2\\u5947\\u5931\\u8E2A\\u3002\\u4F60\\u4FC2\\u6AA2\\u5BDF\\u5B98\\u9AD8\\u5065\\u8C6A\\u3002</p><div style="margin-top:16px"><button class=btn onclick=\\"S={p:\\"map\\",l:null,ev:[],fd:{},td:[],tc:0,cr:5,ca:0,wa:0,pa:0,ti:null,li:0,ta:\\"idle\\",ni:0,dd:{},v:{}};sv();rd()\\">\\uD83C\\uDD95 \\u65B0\\u904A\\u6232</button>'+(localStorage.getItem("abby_save")?'<button class="btn sec" onclick="ld();S.p=\\"map\\";rd()">\\uD83D\\uDCC2 \\u7E7C\\u7E8C</button>':'')+'</div></div>';}
+function runlock(l){
+ if(l.unlock=="a")return true;
+ if(l.unlock.substring(0,2)=="i:"&&S.fd[l.unlock.substring(2)])return true;
+ if(l.unlock.substring(0,2)=="t:"&&S.td.includes(parseInt(l.unlock.substring(2))))return true;
+ if(l.unlock=="tc:0"&&S.tc<3)return true;
+ return false;
 }
-
-// ========== RENDER ==========
-function render(){
-  const root=document.getElementById('root');
-  if(!root)return;
-  let html='';
-  switch(S.phase){
-    case'title':html=renderTitle();break;
-    case'map':html=renderMap();break;
-    case'scene':html=renderScene();break;
-    case'dialogue':html=renderDialogue();break;
-    case'trial':html=renderTrial();break;
-    case'result':html=renderResult();break;
-  }
-  root.innerHTML=html;
+function rmap(){
+ var e=Object.keys(S.fd).length;
+ var h='<div class=card style="text-align:center"><h2>\\uD83D\\uDDFA \\u8ABF\\u67E5\\u5730\\u5716</h2><span style="color:'+MUTED+'">\\u8B49\\u7269 '+e+'/'+EKS.length+'</span></div><div class=map style="background-image:url(https://images.unsplash.com/photo-1580584127374-58e5d1fbd7f8?w=800)"><div class=ov></div>';
+ LOCS.forEach(function(l){var ok=runlock(l);h+='<div class="mloc'+(ok?"":" lk")+(S.v[l.id]?" dn":"")+'" style="left:'+l.x+'%;top:'+l.y+'%" onclick="'+(ok?"gol('"+l.id+"')":"")+'"><div class=ic>'+(S.v[l.id]?"\\u2705":String.fromCodePoint(parseInt(l.id=="ve"?0x1F3D8:0x1F3DA)))+'</div><div class=lb>'+l.lb.substring(2)+'</div></div>';});
+ var ct=S.tc<TRS.length&&e>=TRS[S.tc].me;
+ h+='</div><div class=card><div class=grp>'+(S.tc<TRS.length?'<button class="btn'+(ct?" good":"")+'" '+(ct?"":"disabled")+' onclick="S.p=\\"trial\\";S.ti=S.tc;S.li=0;S.ta=\\"idle\\";S.cr=5;sv();rd()">\\u2696 '+TRS[S.tc].lb+'</button>':'<button class="btn good" onclick="S.p=\\"result\\";rd()">\\uD83C\\uDFAF \\u7D50\\u6848</button>')+'<button class="btn sec" onclick="showEv()">\\uD83D\\uDCCB \\u8B49\\u7269\\u7C3F</button></div>'+(S.tc<TRS.length?'<div style="color:'+AMBER+';font-size:.8rem">\\u9700\\u8981 '+TRS[S.tc].me+'\\u4EF6\\u8B49\\u7269\\u3002\\u4F60\\u6709'+e+'\\u4EF6\\u3002</div>':'')+'</div>';
+ return h;
 }
-
-function renderTitle(){
-  return `
-  <div class=card style="text-align:center;padding:40px 20px">x\" \"20 px>
-    <div style=font-size:4rem;margin-bottom:10px>⚖️</div>
-    <h1 style=font-size:2rem;color:#ef3f62;margin:0>逆轉調查</h1>
-    <p style=font-size:1.1rem;margin:8px 0;color:#ffc857>加多利山疑案</p>
-    <p style=color:#a9b0c7;font-size:.85rem>以真實案件改編 · 第一章</p>
-    <hr>
-    <p style=font-size:.9rem;line-height:1.6>2023年，名媛蔡穎嵐離奇失蹤。你係檢察官高健豪——<br>奉命調查呢單轟動全港嘅案件。</p>
-    <div style=margin-top:16px>
-      <button class=btn onclick=newGame()>🆕 新遊戲</button>
-      ${localStorage.getItem('abby_save')?'<button class="btn sec" onclick="continueGame()" style=margin-left:8px>📂 繼續遊戲</button>':''}
-    </div>
-  </div>`;
+function gol(id){S.l=id;if(!S.v[id])S.v[id]=true;S.p="scene";sv();rd()}
+function rscene(){
+ var l=LOCS.find(function(x){return x.id===S.l;});if(!l)return"";
+ var items=[];EKS.forEach(function(k){if(EV[k].l==S.l)items.push(k);});
+ var objs="";items.forEach(function(e,i){var f=S.fd[e];objs+='<div class="sobj'+(f?" dn":"")+'" style="left:'+(5+i*18)+'%;top:60%;width:auto" onclick="'+(f?"":"cl('"+e+"')")+'">'+(f?"\\u2705":"\\uD83D\\uDD0D")+EV[e].n+"</div>";});
+ var hn=(NPC[S.l]?true:false);
+ return '<div class=card><div style="display:flex;justify-content:space-between;align-items:center"><h2>'+l.lb+'</h2><button class="btn sec" onclick="S.p=\\"map\\";sv();rd()">\\uD83D\\uDDFA</button></div></div><div class=scene style="background-image:url('+l.bg+')"><div class=ov></div><div style=padding:12px><div>'+(items.filter(function(e){return S.fd[e];}).map(function(e){return'<span class=ev-tag>\\u2705 '+EV[e].n+"</span>";}).join(""))+'</div></div><div style="margin-top:200px;padding:10px">'+objs+"</div></div>"+(hn?'<div class=card><button class="btn sec" onclick="S.p=\\"dlg\\";S.ni=0;rd()">\\uD83D\\uDCAC \\u540C\\u8857\\u574A\\u50BE\\u8A08</button></div>":"")+'<div class=card><button class="btn sec" onclick="S.p=\\"map\\";sv();rd()">\\uD83D\\uDDFA \\u8FD4\\u5730\\u5716</button></div>';
 }
-
-function newGame(){S=freshState();S.phase='map';render();}
-function continueGame(){load();S.phase='map';render();}
-
-function isUnlocked(loc){
-  if(loc.unlock==='always')return true;
-  if(loc.unlock.startsWith('item:')&&S.found[loc.unlock.slice(5)])return true;
-  if(loc.unlock.startsWith('trial:')&&S.trialDone.includes(parseInt(loc.unlock.slice(6))))return true;
-  if(loc.unlock==='trial_count:0'&&S.trialCount<3)return true;
-  if(loc.unlock.startsWith('trial_count:')&&S.trialDone.length>=parseInt(loc.unlock.slice(12)))return true;
-  return false;
+function cl(id){if(S.fd[id])return;S.fd[id]=true;if(!S.ev.includes(id))S.ev.push(id);sv();var ev=EV[id];showModal(ev.n,ev.p.join("\\n\\n"));}
+function showModal(title,body){var m=document.createElement("div");m.className="modal";m.id="mm";m.innerHTML='<div class=minner><h3>'+title+'</h3><div class=bd>'+body+'</div><button class=btn onclick="closeModal()">\\u78BA\\u8A8D</button></div>';document.body.appendChild(m);}
+function closeModal(){var m=document.getElementById("mm");if(m)m.remove();rd();}
+function showEv(){var f=Object.keys(S.fd);var h=f.length?f.map(function(e){return'<div class=opt style="border-color:'+MINT+'"><b>'+EV[e].n+'</b></div>';}).join(""):"<p style=color:gray>\\u672A\\u6709\\u8B49\\u64DA\\u3002</p>";showModal("\\u8B49\\u7269\\u7C3F",h);}
+function rdlg(){
+ var n=NPC[S.l];if(!n||S.ni>=n.length){S.p="scene";rd();return""}
+ var np=n[S.ni];if(S.dd[S.l])return'<div class=card><p style="color:'+MUTED+'">\\u5DF2\\u7D93\\u50BE\\u904E\\u8A08\\u3002</p><button class="btn sec" onclick="S.p=\\"scene\\";rd()">\\u8FD4\\u56DE</button></div>';
+ var ls=np.ls.map(function(l){return"<p>"+l+"</p>";}).join("");
+ var os=np.os.map(function(o,i){return'<div class=opt onclick="dlo('+i+')">'+o.t+"</div>";}).join("");
+ return '<div class=card><h2>\\uD83D\\uDCAC '+np.sp+"</h2><div class=dlg><div class=spk>"+np.sp+"</div><div class=txt>"+ls+"</div></div><div style=margin-top:10px>"+os+'</div><button class="btn sec" onclick="S.p=\\"scene\\";rd()">\\u96E2\\u958B</button></div>';
 }
-
-function renderMap(){
-  const parts=LOCATIONS.filter(l=>isUnlocked(l));
-  const locked=LOCATIONS.filter(l=>!isUnlocked(l));
-  const evidenceCount=Object.keys(S.found).length;
-  let locsHtml='';
-  [...parts,...locked].forEach(l=>{
-    const ok=isUnlocked(l);
-    const visited=S.visited[l.id];
-    locsHtml+=`<div class="map-loc${ok?'':' locked'}${visited?' done':''}" style=left:${l.x}%;top:${l.y}% onclick="${ok?`goLocation('${l.id}')`:''}">
-      <div class=icon>${visited?'✅':l.icon}</div>
-      <div class=label>${l.label}</div>
-    </div>`;
-  });
-  // Show trial hint
-  const canTrial=S.trialCount<TRIALS.length && evidenceCount>=TRIALS[S.trialCount].minEvidence;
-  return `
-  <div class=card><div style=display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px>
-    <h2>🗺️ 調查地圖</h2>
-    <span style=font-size:.82rem;color:#a9b0c7>證物：${evidenceCount}/${EVIDENCE_KEYS.length}</span>
-  </div></div>
-  <div class=map style=background-image:url(https://images.unsplash.com/photo-1580584127374-58e5d1fbd7f8?w=800)>
-    <div class=m-overlay></div>${locsHtml}
-  </div>
-  <div class=card>
-    <div class=btn-group>
-      ${S.trialCount<TRIALS.length?`<button class="btn${canTrial?' good':''}" ${canTrial?'':'disabled'} onclick=goTrial()>⚖️ ${TRIALS[S.trialCount].label}</button>`:`<button class="btn good" onclick=goFinalSummation()>🎯 結案陳詞</button>`}
-      <button class="btn sec" onclick=showEvidence()>📋 證物簿</button>
-    </div>
-    ${S.trialCount<TRIALS.length?`<div style=font-size:.78rem;color:#ffc857;margin-top:6px>需要 ${TRIALS[S.trialCount].minEvidence} 件證物先開庭。你有 ${evidenceCount} 件。</div>`:''}
-  </div>`;
+function dlo(idx){var n=NPC[S.l];if(!n||S.ni>=n.length)return;var o=n[S.ni].os[idx];if(!o)return;showModal(o.sp||o.t,o.r);if(o.u){S.fd[o.u]=true;if(!S.ev.includes(o.u))S.ev.push(o.u);sv()}S.dd[S.l]=true;setTimeout(function(){rd();},100);}
+function rtrial(){
+ if(S.ti===null||S.ti>=TRS.length){S.p="result";rd();return""}
+ var t=TRS[S.ti];if(S.li>=t.ls.length){S.p="result";rd();return""}
+ var l=t.ls[S.li];var h="";
+ t.ls.forEach(function(x,i){var cls="tes";if(i<S.li)cls+=" hidden";h+='<div class="'+cls+'"><div class=spk>'+t.wn+"</div><div class=txt>"+x.t+"</div></div>";});
+ var a="";
+ if(S.ta=="idle"){
+  a='<div class=grp><button class="btn sec" onclick="tq()">\\u2753 \\u8FFD\\u554F</button>'+(l.c?'<button class=btn onclick="S.ta=\\"objecting\\";rd()">\\u271D \\u8209\\u8B49</button>':'')+'<button class="btn sec" onclick="tn()">\\u27A1 \\u4E0B\\u4E00\\u53E5</button></div><div class=grp>'+hearts(S.cr)+"</div>";
+ }else if(S.ta=="objecting"){
+  var ops=S.ev.map(function(e){return'<div class=opt onclick="tc(\\"'+e+'\\")">'+(EV[e]?EV[e].n:e)+"</div>";}).join("");
+  a='<div style="background:'+RED+';color:#fff;text-align:center;padding:14px;font-size:1.8rem;font-weight:900;border-radius:10px;margin:10px 0">\\u271D OBJECTION</div><p style="color:'+AMBER+'">\\u63C0\\u9078\\u8B49\\u7269\\u53CD\\u99C3\\uFF1A</p>'+ops+'<button class="btn sec" onclick="S.ta=\\"idle\\";rd()">\\u53D6\\u6D88</button>';
+ }else if(S.ta=="resolved"){
+  a='<div class=card style="background:#0d281e77;border-color:'+MINT+'"><b style=color:'+MINT+'>\\u2705 \\u53CD\\u99C3\\u6210\\u529F\\uFF01</b><p>'+l.re+"</p></div><button class=btn onclick=\"al()\">\\u27A1 \\u7E7C\\u7E8C</button>";
+ }else if(S.ta=="failed"){
+  a='<div class=card style="background:#2e0f1977;border-color:red"><b style=color:red>\\u274C \\u8209\\u8B49\\u5931\\u6557</b><p>\\u8B49\\u7269\\u4E0D\\u5339\\u914D\\u3002</p></div><button class="btn sec" onclick="S.ta=\\"idle\\";rd()">\\u518D\\u8A66</button>';
+ }
+ return '<div class=card><div style="display:flex;justify-content:space-between;align-items:center"><h2>\\u2696 '+t.lb+"</h2><span style=color:gray>"+(S.li+1)+"/"+t.ls.length+"</span></div><hr>"+h+a+"</div>";
 }
-
-function goLocation(id){
-  S.loc=id;
-  if(!S.visited[id])S.visited[id]=true;
-  S.phase='scene';
-  save();render();
-}
-
-function renderScene(){
-  const loc=LOCATIONS.find(l=>l.id===S.loc);
-  if(!loc){S.phase='map';render();return''}
-  const sceneItems=ITEMS_BY_LOC[S.loc]||[];
-  const hasNpc=NPC_DIALOGUE[S.loc];
-  let objs=sceneItems.map(e=>{
-    const f=S.found[e];
-    return `<div class="s-obj${f?' done':''}" style=left:${5+sceneItems.indexOf(e)*18}%;top:60%;width:auto onclick="${f?'':'collectEvidence(\''+e+'\')'}" tabindex=0>${f?'✅ ':'🔍 '}${EVIDENCE[e].name}</div>`;
-  }).join('');
-  return `
-  <div class=card><div style=display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px>
-    <h2>${loc.icon} ${loc.label}</h2>
-    <button class="btn sec sm" onclick=goMap()>🗺️ 地圖</button>
-  </div>
-  <div style=font-size:.8rem;color:#ffc857>${loc.hint||''}</div></div>
-  <div class=scene style=background-image:url(${loc.bg})>
-    <div class=s-overlay></div>
-    <div style=padding:12px>
-      <div class=evidence-strip>${sceneItems.filter(e=>S.found[e]).map(e=>`<span class=evidence-tag>✅ ${EVIDENCE[e].name}</span>`).join('')}</div>
-    </div>
-    <div style=margin-top:200px;padding:12px>${objs}</div>
-  </div>
-  ${hasNpc?`<div class=card><div class=btn-group><button class="btn sec" onclick=startDialogue()>💬 同街坊傾計</button></div></div>`:''}
-  <div class=card><button class="btn sec" onclick=goMap()>🗺️ 返地圖</button></div>`;
-}
-
-function collectEvidence(id){
-  if(S.found[id])return;
-  S.found[id]=true;
-  if(!S.evidence.includes(id))S.evidence.push(id);
-  save();
-  const ev=EVIDENCE[id];
-  const modal=document.createElement('div');
-  modal.className='modal';modal.id='evModal';
-  modal.innerHTML=`<div class=modal-inner><h3>${ev.name}</h3><div class=body>${ev.pages.join('\n\n')}</div>
-    <button class=btn style=margin-top:10px onclick=closeEvModal()>確認</button></div>`;
-  document.body.appendChild(modal);
-}
-function closeEvModal(){const m=document.getElementById('evModal');if(m)m.remove();render();}
-
-function showEvidence(){
-  const found=Object.keys(S.found);
-  const html=found.length?found.map(e=>{
-    const ev=EVIDENCE[e];
-    return `<div class=opt onclick="const m=document.getElementById('evModal2');if(m)m.remove()" style=border-color:"#51e0b0"><b>${ev.name}</b><br><span style=font-size:.8rem;color:#a9b0c7>${ev.pages[0]}</span></div>`;
-  }).join(''):'<p style=color:#a9b0c7>未有證據。</p>';
-  const m=document.createElement('div');
-  m.className='modal';m.id='evModal2';
-  m.innerHTML=`<div class=modal-inner><h3>📋 證物簿</h3>${html}<button class="btn sec" style=margin-top:10px onclick="const m=document.getElementById('evModal2');if(m)m.remove();">關閉</button></div>`;
-  document.body.appendChild(m);
-}
-
-function startDialogue(){
-  const npcs=NPC_DIALOGUE[S.loc];
-  if(!npcs||!npcs.length)return;
-  S.npcIdx=0;
-  S.phase='dialogue';
-  render();
-}
-
-function renderDialogue(){
-  const npcs=NPC_DIALOGUE[S.loc];
-  if(!npcs||S.npcIdx>=npcs.length){S.phase='scene';render();return''}
-  const npc=npcs[S.npcIdx];
-  const done=S.dialogueDone[S.loc];
-  if(done)return `<div class=card><p style=color:#a9b0c7>你已經同呢個人傾過計。</p><button class="btn sec" onclick="S.phase='scene';render()">返回</button></div>`;
-  let linesHtml=npc.lines.map(l=>`<p>${l}</p>`).join('');
-  let optsHtml=npc.opts.map((o,i)=>`<div class=opt onclick="doDialogueOpt(${i})">${o.text}</div>`).join('');
-  return `
-  <div class=card><h2>💬 ${npc.speaker}</h2>
-  <div class=dialog-box><div class=spk>${npc.speaker}</div><div class=txt>${linesHtml}</div></div>
-  <div style=margin-top:10px>${optsHtml}</div>
-  <button class="btn sec" onclick="S.phase='scene';render()">離開</button>
-  </div>`;
-}
-
-function doDialogueOpt(idx){
-  const npcs=NPC_DIALOGUE[S.loc];
-  if(!npcs||S.npcIdx>=npcs.length)return;
-  const opt=npcs[S.npcIdx].opts[idx];
-  if(!opt)return;
-  // Show response
-  const dlg=document.createElement('div');
-  dlg.className='modal';dlg.id='dlgResp';
-  dlg.innerHTML=`<div class=modal-inner><div class=body>${opt.response}</div><button class=btn style=margin-top:10px onclick="const m=document.getElementById('dlgResp');if(m)m.remove();afterDlgOpt()">確認</button></div>`;
-  document.body.appendChild(dlg);
-  // Effects
-  if(opt.effect==='advance')S.dialogueDone[S.loc]=true;
-  if(opt.unlock){S.found[opt.unlock]=true;if(!S.evidence.includes(opt.unlock))S.evidence.push(opt.unlock);save()}
-}
-
-function afterDlgOpt(){const m=document.getElementById('dlgResp');if(m)m.remove();S.phase='scene';save();render();}
-
-// ========== TRIAL ==========
-function goTrial(){
-  S.phase='trial';S.trialIdx=S.trialCount;S.lineIdx=0;S.trialAction='idle';
-  S.cred=5;save();render();
-}
-function renderTrial(){
-  if(S.trialIdx===null||S.trialIdx>=TRIALS.length){S.phase='result';render();return''}
-  const t=TRIALS[S.trialIdx];
-  if(S.lineIdx>=t.lines.length){S.phase='result';render();return''}
-  const line=t.lines[S.lineIdx];
-  let html=t.lines.map((l,i)=>{
-    let cls='testimony';
-    if(i<S.lineIdx)cls+=' passive';
-    if(i===S.lineIdx)cls+=' active';
-    if(i>S.lineIdx)cls+=' hidden';
-    return `<div class="${cls}"><div class=spk>${t.witness}</div><div class=txt>${l.text}</div></div>`;
-  }).join('');
-  let action='';
-  if(S.trialAction==='idle'){
-    action=`<div class=btn-group>
-      <button class="btn sec" onclick=trialAsk()>❓ 追問</button>
-      ${line.contradiction?`<button class=btn onclick=trialObject()>✋ 舉證</button>`:''}
-      <button class="btn sec" onclick=trialNext()>➡ 下一句</button>
-    </div>
-    <div style=margin-top:8px><span class=tally>${'❤️'.repeat(Math.max(0,S.cred))}${'🖤'.repeat(Math.max(0,5-S.cred))}</span></div>`;
-  }else if(S.trialAction==='objecting'){
-    const opts=S.evidence.map(e=>`<div class=opt onclick="trialChooseEvidence('${e}')">${EVIDENCE[e]?.name||e}</div>`).join('');
-    action=`<div style=background:"#ef3f62";color:#fff;text-align:center;padding:14px;font-size:1.8rem;font-weight:900;border-radius:10px;margin:10px 0;letter-spacing:4px>✋ OBJECTION</div>
-      <p style=color:#ffc857;font-weight:700>揀選證物反駁：</p>${opts}<button class="btn sec" onclick="S.trialAction='idle';render()">取消</button>`;
-  }else if(S.trialAction==='resolved'){
-    action=`<div class=card style=background:#0d281e77;border-color:"#51e0b0"><b style=color:"#51e0b0">✅ 反駁成功！</b><p style=color:#ddd;margin-top:5px>${line.rebuttal}</p></div><button class=btn onclick=trialAdvanceLine()>➡ 繼續</button>`;
-  }else if(S.trialAction==='failed'){
-    action=`<div class=card style=background:#2e0f1977;border-color:red><b style=color:red>❌ 舉證失敗</b><p style=color:#ddd>證物唔匹配。</p></div><button class="btn sec" onclick="S.trialAction='idle';render()">再試</button>`;
-  }
-  return `<div class=card><div style=display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px>
-    <h2>⚖️ ${t.label}</h2><span style=font-size:.8rem;color:#a9b0c7>${S.lineIdx+1}/${t.lines.length}</span></div>
-    <hr>${html}${action}</div>`;
-}
-function trialAsk(){const l=TRIALS[S.trialIdx].lines[S.lineIdx];alert(l.contradiction?'💭 有可疑⋯⋯':'💭 暫時合理。');}
-function trialObject(){S.trialAction='objecting';render();}
-function trialNext(){const l=TRIALS[S.trialIdx].lines[S.lineIdx];if(l.contradiction){S.cred--;S.passedAnswers++;if(S.cred<=0){trialGameOver();return}}S.lineIdx++;S.trialAction='idle';render();}
-function trialChooseEvidence(eid){
-  const l=TRIALS[S.trialIdx].lines[S.lineIdx];
-  if(eid===l.evidence){S.correctAnswers++;S.trialAction='resolved';render()}
-  else{S.cred--;S.wrongAnswers++;if(S.cred<=0)trialGameOver();else{S.trialAction='failed';render()}}
-}
-function trialAdvanceLine(){S.lineIdx++;if(S.lineIdx>=TRIALS[S.trialIdx].lines.length){S.trialDone.push(S.trialIdx);S.trialCount++;S.phase='map';save();render()}else{S.trialAction='idle';render()}}
-function trialGameOver(){alert('⚖️ 法官：你已耗盡法庭信任度。審訊終止。');S.phase='map';render();}
-
-function goFinalSummation(){S.phase='result';render();}
-function renderResult(){
-  const rank=S.correctAnswers>=3?'🏆 S':S.correctAnswers>=2?'🥈 A':'🥉 B';
-  return `<div class=card style=text-align:center;padding:30px><div style=font-size:3rem>⚖️</div><h2>第一章 · 完成</h2>
-    <p style=font-size:1.3rem;font-weight:700;color:#ffc857>${rank}</p><hr>
-    <p>反駁成功：${S.correctAnswers} · 錯誤：${S.wrongAnswers} · 錯失：${S.passedAnswers}</p>
-    <p style=font-size:.85rem;color:#a9b0c7>三父子全部定罪。案件真相大白。</p><hr>
-    <button class="btn sec" onclick="location.reload()">重新開始</button></div>`;
-}
-
-function goMap(){S.phase='map';save();render();}
-load()?continueGame():(S.phase='title',render());
-</script>
+function hearts(n){var s="";for(var i=0;i<Math.max(0,n);i++)s+="\\u2764\\uFE0F";for(var i=0;i<Math.max(0,5-n);i++)s+="\\uD83D\\uDDA4";return s;}
+function tq(){var l=TRS[S.ti].ls[S.li];showModal("\\u8FFD\\u554F",l.c?"\\u6709\\u53EF\\u7591\\u2026\\u2026":"\\u66AB\\u6642\\u5408\\u7406\\u3002");}
+function tn(){var l=TRS[S.ti].ls[S.li];if(l.c){S.cr--;S.pa++;if(S.cr<=0){tgo();return}}S.li++;S.ta="idle";rd();}
+function tc(eid){var l=TRS[S.ti].ls[S.li];if(eid===l.e){S.ca++;S.ta="resolved";rd()}else{S.cr--;S.wa++;if(S.cr<=0)tgo();else{S.ta="failed";rd()}}}
+function al(){S.li++;if(S.li>=TRS[S.ti].ls.length){S.td.push(S.ti);S.tc++;S.p="map";sv();rd()}else{S.ta="idle";rd()}}
+function tgo(){showModal("\\u5BA9\\u8A0A\\u7D42\\u6B62","\\u6CD5\\u5B98\\uFF1A\\u5BE9\\u8A0A\\u7D42\\u6B62\\u3002");S.p="map";rd();}
+function rresult(){var r=S.ca>=3?"\\uD83C\\uDFC6 S":S.ca>=2?"\\uD83E\\uDD48 A":"\\uD83E\\uDD49 B";return'<div class=card style="text-align:center;padding:30px"><div style="font-size:3rem">\\u2696</div><h2>\\u7B2C\\u4E00\\u7AE0 \\u00B7 \\u5B8C\\u6210</h2><p style="font-size:1.3rem;color:'+AMBER+'">'+r+'</p><hr><p>\\u53CD\\u99C3\\u6210\\u529F'+S.ca+'\\u3001\\u932F\\u8AA4'+S.wa+'\\u3001\\u932F\\u5931'+S.pa+'</p><hr><button class="btn sec" onclick="location.reload()">\\u91CD\\u65B0\\u958B\\u59CB</button></div>';}
+// ---------- LOAD ----------
+ld()?(S.p="map",rd()):(S.p="title",rd());
+</script></body></html>
